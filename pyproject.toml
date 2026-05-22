@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-smith"
+version = "0.1.0"
+description = "Minimal agentic framework for 42 Agent Smith"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.7.0",
+  "httpx>=0.27.0",
+  "mcp[cli]>=1.2.0",
+  "python-dotenv>=1.0.1",
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+sandbox = "student.sandbox:main"
+agent-mbpp = "student.agent_mbpp:main"
+agent-swebench = "student.agent_swebench:main"
+
+[tool.setuptools]
+package-dir = {"" = "."}
+py-modules = ["mcp_tools_mbpp", "mcp_tools_swebench"]
+
+[tool.setuptools.packages.find]
+include = ["student*", "moulinette*"]
+exclude = ["exams*", "docs*"]
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["exams", ".git", ".venv", "moulinette"]

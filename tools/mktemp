@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+real_mktemp="${AGENT_SMITH_REAL_MKTEMP:-/usr/bin/mktemp}"
+suffix=""
+args=()
+
+while (($#)); do
+    case "$1" in
+        --suffix=*)
+            suffix="${1#--suffix=}"
+            shift
+            ;;
+        --suffix)
+            shift
+            if (($# == 0)); then
+                echo "mktemp: option '--suffix' requires an argument" >&2
+                exit 1
+            fi
+            suffix="$1"
+            shift
+            ;;
+        *)
+            args+=("$1")
+            shift
+            ;;
+    esac
+done
+
+if [[ -z "$suffix" ]]; then
+    exec "$real_mktemp" "${args[@]}"
+fi
+
+if ((${#args[@]} == 0)); then
+    base="$("$real_mktemp" "${TMPDIR:-/tmp}/tmp.XXXXXX")"
+else
+    base="$("$real_mktemp" "${args[@]}")"
+fi
+
+target="${base}${suffix}"
+if [[ -e "$target" ]]; then
+    rm -f "$base"
+    echo "mktemp: failed to create '$target': File exists" >&2
+    exit 1
+fi
+
+mv "$base" "$target"
+printf '%s\n' "$target"
